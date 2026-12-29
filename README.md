@@ -2,7 +2,7 @@
 
 A daily data pipeline for the German power market. It keeps every version of every number, tests whether the numbers can be true, and publishes only what passes.
 
-![The app: cheap hours by rule and by month](media/app.png)
+![The app: one day as a sky with the power price in it](media/app.png)
 
 **Built with:** SQL, dbt, Databricks (Delta), DuckDB, Python, GitHub Actions, Streamlit
 
