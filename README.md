@@ -1,6 +1,6 @@
 # Power ledger
 
-A daily data pipeline for the German power market. It keeps every version of every number, tests whether the numbers can be true, and publishes only what passes.
+This is my daily data pipeline for the German power market. It keeps every version of a number and tests if the numbers can be true. Only what passes the tests gets published.
 
 ![The app: one day as a sky with the power price in it](media/app.png)
 
