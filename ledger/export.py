@@ -24,6 +24,13 @@ def main(db=None, out=Path("data/gold")):
              where m.day_berlin > (select max(day_berlin) from gold.fct_market_hour) - 14)
              to '{(out / 'last_days').as_posix()}.parquet' (format parquet)"""
     )
+    # Real examples of corrections: the old number, the new one, and when it was noticed.
+    con.execute(
+        f"""copy (select source, series, ts_utc, value - changed_by as old_value, value as new_value, valid_from
+             from audit.observation_versions where version > 1 and changed_by is not null
+             qualify row_number() over (partition by series order by valid_from desc, abs(changed_by) desc) <= 8)
+             to '{(out / 'correction_examples').as_posix()}.parquet' (format parquet)"""
+    )
     hours, first, last = con.execute(
         "select sum(hours)::bigint, min(first_hour), max(last_hour) from gold.feed_status"
     ).fetchone()
