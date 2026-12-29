@@ -86,7 +86,7 @@ bash databricks/run.sh https://<your-workspace>.cloud.databricks.com
 
 The job loads the files with `COPY INTO`, runs `dbt build`, and publishes to `workspace.power_gold` only when all tests pass.
 
-**Status:** All models and tests pass on open-source Spark 4.3 with Delta and give the same results as DuckDB. The Databricks job itself has not run in a workspace yet.
+**Status:** The job ran on 29 December 2026 in a free Databricks workspace. It loaded 1,679,818 rows, built all models, passed all tests and published, in under three minutes. I start this job by hand; the daily run uses DuckDB in GitHub Actions. On open-source Spark 4.3 with Delta, I also checked that the results are the same as on DuckDB.
 
 ## Limits
 
