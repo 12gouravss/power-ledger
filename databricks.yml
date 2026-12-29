@@ -1,7 +1,5 @@
 # Runs the same dbt project on Databricks (made for the Free Edition: serverless only).
-#   databricks auth login --host https://<your-workspace>.cloud.databricks.com
-#   databricks bundle deploy
-#   databricks bundle run power_ledger
+#   bash databricks/run.sh https://<your-workspace>.cloud.databricks.com
 bundle:
   name: power-ledger
 
@@ -9,8 +7,7 @@ variables:
   catalog:
     default: workspace
   warehouse_id:
-    lookup:
-      warehouse: Serverless Starter Warehouse
+    description: The SQL warehouse that runs dbt. databricks/run.sh finds it.
 
 sync:
   # The raw files are not in git, but they travel with the bundle. The workspace
@@ -21,6 +18,7 @@ sync:
     - data/*.duckdb
     - data/gold/**
     - .venv/**
+    - .tools/**
     - dbt/target/**
     - dbt/logs/**
 

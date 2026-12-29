@@ -81,10 +81,7 @@ Tests: `uv run pytest`. The broken deliveries: `uv run python -m ledger.break_it
 The same dbt project runs on Databricks. The raw files travel with the bundle, so the workspace needs no internet access. This works with the free edition's serverless compute.
 
 ```bash
-git fetch origin data && git checkout origin/data -- data   # the ledger so far
-databricks auth login --host https://<your-workspace>.cloud.databricks.com
-databricks bundle deploy
-databricks bundle run power_ledger
+bash databricks/run.sh https://<your-workspace>.cloud.databricks.com
 ```
 
 The job loads the files with `COPY INTO`, runs `dbt build`, and publishes to `workspace.power_gold` only when all tests pass.
