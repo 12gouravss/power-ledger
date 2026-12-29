@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -15,7 +16,7 @@ WEEK_MS = 7 * 24 * 3600 * 1000
 
 
 def collect_smard(since: datetime, client=None, workers: int = 8):
-    client = client or httpx.Client(timeout=30, headers={"user-agent": "power-ledger"})
+    client = client or httpx.Client(timeout=httpx.Timeout(30, connect=15), headers={"user-agent": "power-ledger"})
     since_ms = int(since.timestamp() * 1000)
     with ThreadPoolExecutor(workers) as pool:
         lists = pool.map(lambda s: (s, smard_chunks(client, s)), SMARD_SERIES)
@@ -25,7 +26,7 @@ def collect_smard(since: datetime, client=None, workers: int = 8):
 
 
 def collect_energy_charts(since: datetime, until: datetime, client=None):
-    client = client or httpx.Client(timeout=100, headers={"user-agent": "power-ledger"})
+    client = client or httpx.Client(timeout=httpx.Timeout(60, connect=15), headers={"user-agent": "power-ledger"})
     rows = []
     for year in range(since.year, until.year + 1):
         start = max(since.date().isoformat(), f"{year}-01-01")
@@ -35,11 +36,17 @@ def collect_energy_charts(since: datetime, until: datetime, client=None):
 
 
 def collect(since: datetime, now: datetime) -> dict:
-    """Read both first, write second: a source that is down leaves no half-finished run."""
-    with ThreadPoolExecutor(2) as pool:
-        smard = pool.submit(collect_smard, since)
-        charts = pool.submit(collect_energy_charts, since, now)
-        return {"smard": smard.result(), "energy_charts": charts.result()}
+    """Read both sources at the same time. If one is down, the other still counts."""
+    jobs = {"smard": (collect_smard, since), "energy_charts": (collect_energy_charts, since, now)}
+    found = {}
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        running = {source: pool.submit(*job) for source, job in jobs.items()}
+        for source, job in running.items():
+            try:
+                found[source] = job.result()
+            except (httpx.HTTPError, ValueError, KeyError) as e:
+                print(f"WARNING {source} could not be read: {type(e).__name__}: {e}", file=sys.stderr)
+    return found
 
 
 def save(out: Path, found: dict, now: datetime) -> int:
@@ -66,6 +73,8 @@ def main():
     if now.weekday() == 0 or count_changes(a.out, found) > 100:
         found = collect(now - timedelta(days=400), now)
     save(a.out, found, now)
+    if not found:
+        sys.exit("No source could be read.")
 
 
 if __name__ == "__main__":

@@ -145,6 +145,9 @@ with two:
         x=alt.X("month:T", title=None), y=alt.Y("factor:Q", title="SMARD divided by Energy-Charts", scale=alt.Scale(zero=False)),
         tooltip=[alt.Tooltip("month:T", format="%b %Y"), alt.Tooltip("factor", format=".3f"),
                  alt.Tooltip("spread", format=".4f", title="Spread between days")])), width="stretch")
+    reach = read("feed_status.parquet").groupby("source")["last_hour"].max()
+    st.caption(f"Data until (UTC): SMARD {reach['smard']:%d %b %Y %H:%M}, Energy-Charts {reach['energy_charts']:%d %b %Y %H:%M}. "
+               "If one source is down for a while, the other keeps running.")
     st.markdown("What it means: always write down the source and the day you read it. "
                 "For gas in 2024 the two differ by about 30 %.")
 

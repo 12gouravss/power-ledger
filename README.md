@@ -56,6 +56,7 @@ flowchart LR
 - **Incremental:** a daily run reads only new rows and the history of the numbers they touch. A test proves that daily runs and a full rebuild give the same history.
 - **Clock changes:** one day a year has 23 hours and one has 25. Tables join on UTC, and a unit test covers the short day.
 - **Late corrections:** the daily run reads three weeks again. On Mondays, or when it finds many corrections, it reads 400 days.
+- **One source down:** the other is still collected and saved. A test fails when a feed falls more than four days behind.
 - **Write, audit, publish:** models are built and tested in one schema and copied to `gold` only after all tests passed.
 
 ## Run it

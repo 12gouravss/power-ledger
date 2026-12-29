@@ -1,7 +1,8 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timezone
 
 import httpx
 
+from ledger import ingest
 from ledger.ingest import collect_smard
 from ledger.sources import SMARD_SERIES
 
@@ -27,3 +28,14 @@ def test_reads_only_the_weeks_it_needs_and_retries():
     rows = collect_smard(since, client, workers=1)
     assert calls["files"] == len(SMARD_SERIES)
     assert len(rows) == 2 * len(SMARD_SERIES)
+
+
+def test_one_source_down_does_not_stop_the_other(monkeypatch, capsys):
+    def down(*args):
+        raise httpx.ConnectError("reset")
+
+    monkeypatch.setattr(ingest, "collect_smard", lambda since: [("load", 1767225600, 5.0)])
+    monkeypatch.setattr(ingest, "collect_energy_charts", down)
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    assert ingest.collect(now, now) == {"smard": [("load", 1767225600, 5.0)]}
+    assert "energy_charts could not be read" in capsys.readouterr().err

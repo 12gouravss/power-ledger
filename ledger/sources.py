@@ -37,7 +37,7 @@ SMARD_SERIES = [
 ]
 
 
-def get_json(client: httpx.Client, url: str, params=None, tries: int = 5):
+def get_json(client: httpx.Client, url: str, params=None, tries: int = 4):
     """GET with patience: waits longer after each failure and obeys Retry-After."""
     for attempt in range(tries):
         try:

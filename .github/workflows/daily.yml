@@ -19,7 +19,9 @@ jobs:
       - run: uv sync --locked --no-dev
       - name: Get the ledger so far
         run: git worktree add ledger-data origin/data 2>/dev/null || (git fetch origin data && git worktree add ledger-data FETCH_HEAD); ln -s ledger-data/data data
-      - name: Collect
+      - name: Collect (if one source is down, the other is still saved)
+        id: collect
+        timeout-minutes: 12
         run: uv run --no-dev python -m ledger.ingest
       - name: Build and test (a failed test stops here, the app keeps yesterday's tables)
         id: build
@@ -30,7 +32,7 @@ jobs:
           uv run --no-dev python -m ledger.export
       - name: Save
         # New raw rows are saved even when a test failed. Evidence is never thrown away.
-        if: always() && steps.build.outcome != 'skipped'
+        if: always() && steps.collect.outcome == 'success'
         run: |
           cd ledger-data
           git config user.name "github-actions[bot]"
