@@ -75,7 +75,7 @@ flowchart LR
 - **Incremental:** a daily run reads only new rows and the history of the numbers they touch. A test proves that daily runs and a full rebuild give the same history.
 - **Clock changes:** one day a year has 23 hours and one has 25. Tables join on UTC, and a unit test covers the short day.
 - **Late corrections:** the daily run reads three weeks again. On Mondays, or when it finds many corrections, it reads 400 days.
-- **One source down:** the other is still collected and saved. A test fails when a feed falls more than four days behind.
+- **One source down:** the other is still collected and saved. SMARD, which the tables are made from, may fall four days behind before the build stops. Energy-Charts only checks SMARD, so it gives a warning after four days and stops the build after two weeks. Until then the newest days are published without the comparison.
 - **Forecast without looking ahead:** a forecast may use prices only up to the day before its target, and demand and solar only up to four days before. A test changes all later numbers and checks that nothing moves. The models learn again every month in the test, and every day in the daily run.
 - **Honest scoring:** each daily forecast is saved before the noon auction that sets the price, and is never changed. The app compares it with the real price later.
 - **A range, not only a number:** the grey band should hold the real price in 80 % of all hours. In the test it held 79 %.
