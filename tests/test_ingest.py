@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timezone
 
 import httpx
@@ -39,3 +40,13 @@ def test_one_source_down_does_not_stop_the_other(monkeypatch, capsys):
     now = datetime(2026, 1, 1, tzinfo=timezone.utc)
     assert ingest.collect(now, now) == {"smard": [("load", 1767225600, 5.0)]}
     assert "energy_charts could not be read" in capsys.readouterr().err
+
+
+def test_the_last_answer_of_a_silent_source_is_remembered(tmp_path):
+    file = tmp_path / "sources.json"
+    first, later = datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 1, 2, tzinfo=UTC)
+    ingest.note_sources({"smard": [], "energy_charts": []}, first, file)
+    ingest.note_sources({"smard": []}, later, file)
+    now = json.loads(file.read_text())
+    assert now["smard"]["answered"] == now["smard"]["asked"] == "2026-01-02T00:00:00+00:00"
+    assert now["energy_charts"] == {"asked": "2026-01-02T00:00:00+00:00", "answered": "2026-01-01T00:00:00+00:00"}

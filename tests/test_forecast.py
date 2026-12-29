@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 
 from ledger import forecast as fc
-from ledger.backtest import band, four_hours
+from ledger.backtest import band
+from ledger.forecast import four_hours
 
 
 @pytest.fixture(scope="module")
@@ -80,3 +81,14 @@ def test_four_hours_in_a_row():
     prices[11:15] = 2
     assert four_hours(prices)[0].argmin() == 11
     assert four_hours(prices)[0].min() == 2
+
+
+def test_the_scorecard_never_mixes_real_and_later_forecasts(hours):
+    recent = hours[hours["day_berlin"] < "2026-04-30"]
+    day = date(2026, 4, 28)
+    saved = pd.DataFrame({"day": day, "hour": range(24), "forecast": [0.0 if h in (2, 3, 4, 5) else 50.0 for h in range(24)]})
+    card = fc.scorecard(recent, saved, days=3).set_index("day")
+    assert card["saved_before"].tolist() == [False, True, False]
+    assert card.loc[day, "planned_start"] == 2  # exactly what was saved, not a new forecast
+    assert (card["best_possible"] <= card["forecast"] + 1e-9).all()
+    assert card["best_start"].between(5, 7).all()  # the made-up prices are lowest around 7:00

@@ -78,6 +78,8 @@ flowchart LR
 - **One source down:** the other is still collected and saved. SMARD, which the tables are made from, may fall four days behind before the build stops. Energy-Charts only checks SMARD, so it gives a warning after four days and stops the build after two weeks. Until then the newest days are published without the comparison.
 - **Forecast without looking ahead:** a forecast may use prices only up to the day before its target, and demand and solar only up to four days before. A test changes all later numbers and checks that nothing moves. The models learn again every month in the test, and every day in the daily run.
 - **Honest scoring:** each daily forecast is saved before the noon auction that sets the price, and is never changed. The app compares it with the real price later.
+- **Checked every day:** when the real price is out, the app compares the four hours from the forecast with the four hours that were really cheapest, and with the calendar timer. Days without a saved forecast are filled in afterwards, clearly marked and never counted as real forecasts.
+- **Sources in the open:** the app shows when each source last answered. A second run in the evening tries again.
 - **A range, not only a number:** the grey band should hold the real price in 80 % of all hours. In the test it held 79 %.
 - **Write, audit, publish:** models are built and tested in one schema and copied to `gold` only after all tests passed.
 

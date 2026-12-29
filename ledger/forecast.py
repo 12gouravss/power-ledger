@@ -141,6 +141,45 @@ def predict(train, test) -> pd.DataFrame:
     return out
 
 
+def four_hours(prices):
+    """Average price of four hours in a row, for each possible start."""
+    p = np.asarray(prices).reshape(-1, HOURS)
+    return np.stack([p[:, i:i + 4].mean(axis=1) for i in range(HOURS - 3)], axis=1)
+
+
+def plans(f, forecast):
+    """What one MWh cost per day if a four-hour job started when each rule says."""
+    real = four_hours(f["price"])
+    row = np.arange(len(real))
+    midday = pd.DatetimeIndex(f["day"].iloc[::HOURS]).month.isin(RULE_MONTHS)
+    return pd.DataFrame({
+        "any time": f["price"].to_numpy().reshape(-1, HOURS).mean(axis=1), "night": real[:, 2],
+        "calendar timer": np.where(midday, real[:, 11], real[:, 2]),
+        "copy the day before": real[row, four_hours(f["price_1"]).argmin(axis=1)],
+        "forecast": real[row, four_hours(forecast).argmin(axis=1)], "best possible": real.min(axis=1)},
+        index=f["day"].iloc[::HOURS])
+
+
+def scorecard(hours: pd.DataFrame, made: pd.DataFrame, days=14) -> pd.DataFrame:
+    """Every day that has a real price by now: when would the forecast have started a four-hour job, when was
+    it really cheapest, and what did each plan cost? The last two weeks are filled up with days forecast
+    afterwards, with models that learned only from the days before. They are marked and never mixed in."""
+    f = features(hours)
+    rows = []
+    for day, g in f.groupby("day"):
+        saved = made[made["day"] == day.date()].sort_values("hour")
+        if saved.empty and day <= f["day"].max() - pd.Timedelta(days=days):
+            continue
+        real = len(saved) == HOURS
+        guess = saved["forecast"] if real else predict(f[f["day"] < day], g)["average"]
+        cost = plans(g, guess).iloc[0]
+        rows.append({"day": day.date(), "saved_before": real, "planned_start": int(four_hours(guess).argmin()),
+                     "best_start": int(four_hours(g["price"]).argmin()),
+                     "miss": float(np.abs(g["price"].to_numpy() - np.asarray(guess)).mean()),
+                     **{k.replace(" ", "_"): float(v) for k, v in cost.items()}})
+    return pd.DataFrame(rows)
+
+
 def still_open(day, now: datetime) -> bool:
     """Prices are set in an auction at noon the day before. After that a forecast proves nothing."""
     auction = datetime.combine(pd.Timestamp(day).date() - timedelta(days=1), datetime.min.time(), ZoneInfo("Europe/Berlin"))
@@ -185,6 +224,9 @@ def main(now=None, store=Path("data/forecast"), gold=Path("data/gold")):
         real["day"] = real["day"].dt.date
         made.merge(real.rename(columns={"hour_of_day": "hour"}), on=["day", "hour"], how="left").to_parquet(
             gold / "forecast.parquet", index=False)
+        card = scorecard(hours, made)
+        card.to_parquet(gold / "scorecard.parquet", index=False)
+        print(f"Scorecard: {len(card)} days, {int(card['saved_before'].sum())} of them forecast before the price was known")
 
 
 if __name__ == "__main__":

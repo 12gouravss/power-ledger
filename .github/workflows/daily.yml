@@ -2,6 +2,7 @@ name: daily
 on:
   schedule:
     - cron: "37 13 * * *"  # after the next day's prices are public
+    - cron: "17 19 * * *"  # a second chance if a source did not answer
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +22,7 @@ jobs:
         run: git worktree add ledger-data origin/data 2>/dev/null || (git fetch origin data && git worktree add ledger-data FETCH_HEAD); ln -s ledger-data/data data
       - name: Collect (if one source is down, the other is still saved)
         id: collect
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: uv run --no-dev python -m ledger.ingest
       - name: Build and test (a failed test stops here, the app keeps yesterday's tables)
         id: build

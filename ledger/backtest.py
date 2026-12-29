@@ -14,7 +14,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from ledger.forecast import HOURS, RULE_MONTHS, features, predict
+from ledger.forecast import HOURS, features, plans, predict
 
 RESULTS = Path("results/forecast.json")
 BAND = 0.8
@@ -40,25 +40,6 @@ def band(f, forecast, days=90):
     miss = ((f["price"] - forecast).abs() / f["spread"]).to_numpy().reshape(-1, HOURS)
     width = pd.DataFrame(miss).rolling(days).quantile(BAND).shift(1).to_numpy().ravel()
     return width * f["spread"].to_numpy()
-
-
-def four_hours(prices):
-    """Average price of four hours in a row, for each possible start."""
-    p = np.asarray(prices).reshape(-1, HOURS)
-    return np.stack([p[:, i:i + 4].mean(axis=1) for i in range(HOURS - 3)], axis=1)
-
-
-def plans(f, forecast):
-    """What one MWh cost per day if a four-hour job started when each rule says."""
-    real = four_hours(f["price"])
-    row = np.arange(len(real))
-    midday = pd.DatetimeIndex(f["day"].iloc[::HOURS]).month.isin(RULE_MONTHS)
-    return pd.DataFrame({
-        "any time": f["price"].to_numpy().reshape(-1, HOURS).mean(axis=1), "night": real[:, 2],
-        "calendar timer": np.where(midday, real[:, 11], real[:, 2]),
-        "copy the day before": real[row, four_hours(f["price_1"]).argmin(axis=1)],
-        "forecast": real[row, four_hours(forecast).argmin(axis=1)], "best possible": real.min(axis=1)},
-        index=f["day"].iloc[::HOURS])
 
 
 def by_weeks(daily, times=4000):

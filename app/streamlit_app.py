@@ -59,6 +59,13 @@ st.html(ui.facts([
     ("prices known until (UTC)", f"{pd.Timestamp(status['last_hour']):%d %b, %H:%M}"),
     ("last build that passed all tests (UTC)", f"{pd.Timestamp(status['built_at']):%d %b, %H:%M}")]))
 
+try:
+    asked = read("sources.json")
+except OSError:
+    asked = {}
+st.html(ui.sources([(name, asked[k]["answered"] == asked[k]["asked"], asked[k]["answered"])
+                    for k, name in (("smard", "SMARD"), ("energy_charts", "Energy-Charts")) if k in asked]))
+
 when, ahead, solar, two, trust, history = st.tabs(
     ["When to run", "Forecast", "What solar earns", "Two sources", "Can the tests be trusted?", "Corrections"])
 
@@ -130,14 +137,22 @@ with ahead:
         f"the calendar timer (95 % range {extra['range'][0]:.2f} to {extra['range'][1]:.2f} €). So the timer is already good, "
         f"and the models add a small but real gain. A price for a single hour is wrong by {t['miss_eur_mwh']['average']:.0f} € "
         f"on average, because the models see no weather forecast.")
-    if p is not None:
-        d = p.dropna(subset=["price"])
-        if d.empty:
-            st.caption("Every forecast is saved before the price is known and never changed. The real results will be counted here.")
-        else:
-            inside = d["price"].between(d["low"], d["high"]).mean()
-            st.markdown(f"**Real forecasts so far:** {d['day'].nunique()} days, wrong by {(d['price'] - d['forecast']).abs().mean():.0f} € "
-                        f"per hour on average, {inside:.0%} of the hours inside the grey range. Each one was saved before the price was known.")
+    try:
+        card = read("scorecard.parquet").sort_values("day", ascending=False)
+    except OSError:
+        card = pd.DataFrame()
+    if len(card):
+        st.subheader("Checked every day against the real cheapest hours")
+        real = card[card["saved_before"]]
+        if len(real):
+            gain = (real["calendar_timer"] - real["forecast"]).mean()
+            st.markdown(f"**{len(real)} real {'forecast' if len(real) == 1 else 'forecasts'} so far.** On average the plan cost {real['forecast'].mean():.0f} € per MWh. The best "
+                        f"possible was {real['best_possible'].mean():.0f} €, and the calendar timer cost {real['calendar_timer'].mean():.0f} € "
+                        f"({abs(gain):.1f} € {'more' if gain >= 0 else 'less'} than the plan).")
+        st.html(ui.scorecard([(f"{pd.Timestamp(r.day):%a %d %b}", ui.clock(r.planned_start), ui.clock(r.best_start),
+                               r.forecast, r.calendar_timer, r.best_possible, r.saved_before) for r in card.head(14).itertuples()]))
+        st.caption("Start of the four hours, and what they cost in EUR per MWh. Filled dot: the forecast was saved before the price was known "
+                   "and never changed. Empty dot: forecast afterwards, with models that learned only from the days before.")
 
 with solar:
     e = read("capture_price_month.parquet")

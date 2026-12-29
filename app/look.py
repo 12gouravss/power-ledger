@@ -1,6 +1,7 @@
 """The look of the app: one day drawn as a sky, with the price of electricity in it."""
 
 from base64 import b64encode
+from datetime import datetime
 from html import escape
 
 SKY = [(0, "#0E1F3D"), (5, "#23385F"), (7, "#D98A5F"), (9, "#7FB9D6"), (13, "#BFE3F2"), (16, "#86BCD6"),
@@ -44,6 +45,9 @@ h1,h2,h3{letter-spacing:-.005em}
 .pl-ledger th{font-weight:500;color:#3E5368;text-align:left;padding:.35rem .6rem .35rem 0;border-bottom:2px solid #10233A}
 .pl-ledger td{padding:.45rem .6rem .45rem 0;border-bottom:1px solid #C9DBE4}
 .pl-ledger s{color:#A5402A}.pl-ledger b{font-weight:600}
+.pl-card i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #0B6E8A;margin-right:.5rem}.pl-card i.on{background:#0B6E8A}
+.pl-src{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;font-size:.92rem;color:#3E5368}
+.pl-src i{display:inline-block;width:9px;height:9px;margin-right:.45rem;background:#0B8A7A}.pl-src i.off{background:#A5402A;transform:rotate(45deg)}
 @media(max-width:700px){.pl-facts{grid-template-columns:1fr 1fr}.pl-months{grid-template-columns:repeat(6,1fr)}
  .pl-rules .r{grid-template-columns:1fr auto;gap:.1rem .6rem}.pl-rules .t{grid-column:1/3;grid-row:2;height:16px}
  .pl-fuses .by{display:none}.pl-fuses td:nth-child(2),.pl-fuses td:nth-child(3){width:auto}
@@ -119,6 +123,25 @@ def fuses(rows):
         f'<td class="by"><small>{escape(who)}</small></td></tr>' for f, a, b, who in rows)
     return ('<table class="pl-fuses"><tr><th>What I broke, six times each</th><th>Standard tests</th><th>All tests</th>'
             f'<th class="by">Noticed by</th></tr>{body}</table>')
+
+
+def sources(rows):
+    """rows: (name, answered at the last try, time of the last answer)"""
+    return '<div class="pl-src">' + "".join(
+        f'<span><i class="{"ok" if ok else "off"}"></i>{escape(name)}: ' + (
+            f"answered on {pd_time(when)}" if ok else f"no answer at the last try, newest data from {pd_time(when) if when else 'the first load'}")
+        + "</span>" for name, ok, when in rows) + "</div>"
+
+
+def pd_time(iso: str) -> str:
+    return f"{datetime.fromisoformat(iso):%d %b, %H:%M} UTC"
+
+
+def scorecard(rows):
+    """rows: (day, planned start, best start, price of the plan, of the timer, best price, saved before)"""
+    return ('<table class="pl-ledger pl-card"><tr><th>Day</th><th>Planned</th><th>Really cheapest</th><th>Plan</th><th>Timer</th><th>Best</th></tr>'
+            + "".join(f'<tr><td><i class="{"on" if real else ""}"></i>{day}</td><td>{plan}</td><td>{best}</td><td><b>{p:.0f}</b></td><td>{t:.0f}</td><td>{b:.0f}</td></tr>'
+                      for day, plan, best, p, t, b, real in rows) + "</table>")
 
 
 def corrections(rows):

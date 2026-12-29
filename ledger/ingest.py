@@ -35,6 +35,21 @@ def collect_energy_charts(since: datetime, until: datetime, client=None):
     return rows
 
 
+def newest_file(raw: Path, source: str) -> str | None:
+    """When the newest saved file of a source was read. The time is part of the file name."""
+    names = sorted(p.stem.rsplit("_", 1)[1] for p in raw.glob(f"{source}_*.parquet"))
+    return datetime.strptime(names[-1], "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC).isoformat() if names else None
+
+
+def note_sources(found: dict, now: datetime, file=Path("data/gold/sources.json"), raw=Path("data/raw")):
+    """When each source was asked and when it last answered, so the app can say it openly."""
+    old = json.loads(file.read_text()) if file.exists() else {}
+    stamp = now.isoformat(timespec="seconds")
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps({s: {"asked": stamp, "answered": stamp if s in found else old.get(s, {}).get("answered") or newest_file(raw, s)}
+                                for s in ("smard", "energy_charts")}, indent=1) + "\n")
+
+
 def collect(since: datetime, now: datetime) -> dict:
     """Read both sources at the same time. If one is down, the other still counts."""
     jobs = {"smard": (collect_smard, since), "energy_charts": (collect_energy_charts, since, now)}
@@ -73,6 +88,7 @@ def main():
     if now.weekday() == 0 or count_changes(a.out, found) > 100:
         found = collect(now - timedelta(days=400), now)
     save(a.out, found, now)
+    note_sources(found, now, raw=a.out)
     if not found:
         sys.exit("No source could be read.")
 
