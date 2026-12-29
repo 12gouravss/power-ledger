@@ -47,8 +47,8 @@ st.markdown("When is electricity cheap in Germany, what does solar power really 
             "version of every number, and publishes only what passes its tests.")
 a, b, c, d = st.columns(4)
 a.metric("Values in the ledger", f"{status['stored_versions']:,}")
-b.metric("Prices known until (UTC)", status["last_hour"][:16])
-c.metric("Last tested build (UTC)", status["built_at"][:16].replace("T", " "))
+b.metric("Prices known until (UTC)", f"{pd.Timestamp(status['last_hour']):%d %b, %H:%M}")
+c.metric("Last tested build (UTC)", f"{pd.Timestamp(status['built_at']):%d %b, %H:%M}")
 d.metric("Corrections seen so far", f"{int(read('corrections.parquet')['corrected_values'].sum()):,}")
 
 when, solar, two, trust, history = st.tabs(

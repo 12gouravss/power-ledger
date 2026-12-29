@@ -94,7 +94,7 @@ The job loads the files with `COPY INTO`, runs `dbt build`, and publishes to `wo
 ## Limits
 
 - The ledger started on 29 December 2026. Corrections before that day are not in it.
-- I chose the faults and set the limits of the tests so that real days since 2023 pass. False alarms can only show up in the daily runs from now on.
+- I chose the faults and set the limits of the tests so that real days since 2023 pass. The first false alarm came on the first day: SMARD corrected solar for 25 December by 2.7 % while Energy-Charts could not be reached. Now a corrected day gets three days before the two sources are compared, so a wrong correction can stay unnoticed for that long.
 - `gold` tables are replaced one after the other, so a reader could see a mix for a few seconds.
 - The two sources may count some plants differently, so not every difference is a correction.
 
