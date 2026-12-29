@@ -59,8 +59,8 @@ st.html(ui.facts([
     ("prices known until (UTC)", f"{pd.Timestamp(status['last_hour']):%d %b, %H:%M}"),
     ("last build that passed all tests (UTC)", f"{pd.Timestamp(status['built_at']):%d %b, %H:%M}")]))
 
-when, solar, two, trust, history = st.tabs(
-    ["When to run", "What solar earns", "Two sources", "Can the tests be trusted?", "Corrections"])
+when, ahead, solar, two, trust, history = st.tabs(
+    ["When to run", "Forecast", "What solar earns", "Two sources", "Can the tests be trusted?", "Corrections"])
 
 with when:
     m = read("calendar_rule_month.parquet")
@@ -92,6 +92,52 @@ with when:
                                                  range=[BLUE, ORANGE, GREY])),
         tooltip=["month", "rule", alt.Tooltip("price", format=".1f")])), width="stretch")
     st.caption("Day-ahead wholesale prices, without grid fees and taxes. The prices are public around 1 pm the day before, so the best plan is not hindsight.")
+
+with ahead:
+    b = json.loads((RESULTS / "forecast.json").read_text())
+    t = b["test"]
+    share, paid, extra = t["share_of_saving"], t["price_paid"], t["saved_against"]["calendar timer"]
+    st.subheader("The day after tomorrow has no price yet, so I forecast it")
+    try:
+        p = read("forecast.parquet").sort_values(["day", "hour"])
+    except OSError:
+        p = None
+        st.info("The first forecast arrives with the next daily run.")
+    if p is not None:
+        newest = p["day"].max()
+        n = p[p["day"] == newest]
+        blocks = n["forecast"].rolling(4).mean().shift(-3)
+        start = int(n["hour"].loc[blocks.idxmin()])
+        st.markdown(f"**{pd.Timestamp(newest):%A, %d %B %Y}:** about {n['forecast'].mean():.0f} € per MWh on average. "
+                    f"The cheapest four hours are probably {ui.clock(start)} to {ui.clock(start + 4)}.")
+        base = alt.Chart(n).encode(x=alt.X("hour:Q", title="Hour of the day", scale=alt.Scale(domain=[0, 23], nice=False),
+                                           axis=alt.Axis(values=list(range(0, 24, 3)), labelExpr="datum.value + ':00'", grid=False)))
+        tips = ["hour", alt.Tooltip("forecast", format=".0f"), alt.Tooltip("low", format=".0f"), alt.Tooltip("high", format=".0f")]
+        lines = [base.mark_area(color=GREY, opacity=0.45).encode(y=alt.Y("low:Q", title="EUR per MWh"), y2="high:Q", tooltip=tips),
+                 base.mark_line(color=BLUE, strokeWidth=2.5).encode(y="forecast:Q", tooltip=tips)]
+        if n["price"].notna().any():
+            lines.append(base.mark_line(color=ORANGE, strokeWidth=2.5).encode(y="price:Q"))
+        st.altair_chart(style(alt.layer(*lines)), width="stretch")
+        st.caption("Blue: the forecast. Grey: the range that should hold the real price in 8 of 10 hours."
+                   + (" Orange: the real price." if len(lines) == 3 else ""))
+    st.markdown("**Does it help? Share of the possible saving for a four-hour job, "
+                f"{t['days']} days that the models had not seen**")
+    show = {"night": "Night, 2:00", "copy the day before": "Copy the day before", "calendar timer": "Calendar timer",
+            "forecast": "My forecast", "best possible": "Best plan possible"}
+    st.html(ui.rules([(name, share[k], paid[k], k == "forecast") for k, name in show.items()]))
+    st.markdown(
+        f"The forecast is the average of a linear model, LightGBM and XGBoost. It pays {extra['eur']:.2f} € per MWh less than "
+        f"the calendar timer (95 % range {extra['range'][0]:.2f} to {extra['range'][1]:.2f} €). So the timer is already good, "
+        f"and the models add a small but real gain. A price for a single hour is wrong by {t['miss_eur_mwh']['average']:.0f} € "
+        f"on average, because the models see no weather forecast.")
+    if p is not None:
+        d = p.dropna(subset=["price"])
+        if d.empty:
+            st.caption("Every forecast is saved before the price is known and never changed. The real results will be counted here.")
+        else:
+            inside = d["price"].between(d["low"], d["high"]).mean()
+            st.markdown(f"**Real forecasts so far:** {d['day'].nunique()} days, wrong by {(d['price'] - d['forecast']).abs().mean():.0f} € "
+                        f"per hour on average, {inside:.0%} of the hours inside the grey range. Each one was saved before the price was known.")
 
 with solar:
     e = read("capture_price_month.parquet")

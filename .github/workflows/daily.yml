@@ -30,6 +30,8 @@ jobs:
         run: |
           uv run --no-dev dbt run-operation publish
           uv run --no-dev python -m ledger.export
+      - name: Forecast the day after tomorrow (the first forecast for a day is kept and never changed)
+        run: uv run --no-dev --group forecast python -m ledger.forecast
       - name: Save
         # New raw rows are saved even when a test failed. Evidence is never thrown away.
         if: always() && steps.collect.outcome == 'success'
@@ -37,5 +39,5 @@ jobs:
           cd ledger-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw data/gold
+          git add data/raw data/gold $(ls -d data/forecast 2>/dev/null)
           git diff --cached --quiet || (git commit -qm "Data of $(date -u +%F)" && git push origin HEAD:data)

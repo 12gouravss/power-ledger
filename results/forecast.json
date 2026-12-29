@@ -1,0 +1,226 @@
+{
+ "chosen_on_2024": "average",
+ "choice_2024": {
+  "days": 366,
+  "first": "2024-01-01",
+  "last": "2024-12-31",
+  "miss_eur_mwh": {
+   "same as last week": 32.8,
+   "same as the day before": 27.82,
+   "day before or last week": 27.53,
+   "linear": 19.51,
+   "lightgbm": 18.84,
+   "xgboost": 19.13,
+   "average": 18.33
+  },
+  "best_simple_rule": "day before or last week",
+  "smaller_miss_than_best_rule": {
+   "eur": 9.2,
+   "range": [
+    7.2,
+    11.47
+   ]
+  },
+  "price_paid": {
+   "any time": 78.51,
+   "night": 66.42,
+   "calendar timer": 42.92,
+   "copy the day before": 45.18,
+   "forecast": 40.98,
+   "best possible": 38.06
+  },
+  "share_of_saving": {
+   "any time": 0.0,
+   "night": 0.299,
+   "calendar timer": 0.88,
+   "copy the day before": 0.824,
+   "forecast": 0.928,
+   "best possible": 1.0
+  },
+  "saved_against": {
+   "calendar timer": {
+    "eur": 1.94,
+    "range": [
+     0.97,
+     3.05
+    ]
+   },
+   "copy the day before": {
+    "eur": 4.2,
+    "range": [
+     2.46,
+     6.11
+    ]
+   }
+  }
+ },
+ "test": {
+  "days": 728,
+  "first": "2025-01-01",
+  "last": "2026-12-29",
+  "miss_eur_mwh": {
+   "same as last week": 41.09,
+   "same as the day before": 30.78,
+   "day before or last week": 34.04,
+   "linear": 22.51,
+   "lightgbm": 22.27,
+   "xgboost": 22.35,
+   "average": 21.5
+  },
+  "best_simple_rule": "same as the day before",
+  "smaller_miss_than_best_rule": {
+   "eur": 9.28,
+   "range": [
+    7.95,
+    10.68
+   ]
+  },
+  "price_paid": {
+   "any time": 109.92,
+   "night": 102.86,
+   "calendar timer": 57.65,
+   "copy the day before": 58.89,
+   "forecast": 54.94,
+   "best possible": 52.38
+  },
+  "share_of_saving": {
+   "any time": 0.0,
+   "night": 0.123,
+   "calendar timer": 0.908,
+   "copy the day before": 0.887,
+   "forecast": 0.955,
+   "best possible": 1.0
+  },
+  "saved_against": {
+   "calendar timer": {
+    "eur": 2.71,
+    "range": [
+     1.6,
+     4.17
+    ]
+   },
+   "copy the day before": {
+    "eur": 3.95,
+    "range": [
+     2.76,
+     5.18
+    ]
+   }
+  }
+ },
+ "test_by_year": {
+  "2025": {
+   "days": 365,
+   "first": "2025-01-01",
+   "last": "2025-12-31",
+   "miss_eur_mwh": {
+    "same as last week": 32.81,
+    "same as the day before": 25.98,
+    "day before or last week": 27.64,
+    "linear": 18.86,
+    "lightgbm": 18.5,
+    "xgboost": 18.64,
+    "average": 17.95
+   },
+   "best_simple_rule": "same as the day before",
+   "smaller_miss_than_best_rule": {
+    "eur": 8.02,
+    "range": [
+     6.64,
+     9.51
+    ]
+   },
+   "price_paid": {
+    "any time": 89.32,
+    "night": 82.1,
+    "calendar timer": 44.56,
+    "copy the day before": 46.35,
+    "forecast": 42.78,
+    "best possible": 40.69
+   },
+   "share_of_saving": {
+    "any time": 0.0,
+    "night": 0.148,
+    "calendar timer": 0.92,
+    "copy the day before": 0.883,
+    "forecast": 0.957,
+    "best possible": 1.0
+   },
+   "saved_against": {
+    "calendar timer": {
+     "eur": 1.79,
+     "range": [
+      1.1,
+      2.52
+     ]
+    },
+    "copy the day before": {
+     "eur": 3.58,
+     "range": [
+      2.0,
+      5.4
+     ]
+    }
+   }
+  },
+  "2026": {
+   "days": 363,
+   "first": "2026-01-01",
+   "last": "2026-12-29",
+   "miss_eur_mwh": {
+    "same as last week": 49.42,
+    "same as the day before": 35.6,
+    "day before or last week": 40.47,
+    "linear": 26.18,
+    "lightgbm": 26.07,
+    "xgboost": 26.08,
+    "average": 25.06
+   },
+   "best_simple_rule": "same as the day before",
+   "smaller_miss_than_best_rule": {
+    "eur": 10.54,
+    "range": [
+     8.29,
+     13.08
+    ]
+   },
+   "price_paid": {
+    "any time": 130.63,
+    "night": 123.73,
+    "calendar timer": 70.81,
+    "copy the day before": 71.49,
+    "forecast": 67.17,
+    "best possible": 64.14
+   },
+   "share_of_saving": {
+    "any time": 0.0,
+    "night": 0.104,
+    "calendar timer": 0.9,
+    "copy the day before": 0.889,
+    "forecast": 0.954,
+    "best possible": 1.0
+   },
+   "saved_against": {
+    "calendar timer": {
+     "eur": 3.64,
+     "range": [
+      1.45,
+      6.62
+     ]
+    },
+    "copy the day before": {
+     "eur": 4.32,
+     "range": [
+      2.46,
+      6.46
+     ]
+    }
+   }
+  }
+ },
+ "band": {
+  "promised": 0.8,
+  "inside": 0.792,
+  "average_width_eur": 65.9
+ }
+}
