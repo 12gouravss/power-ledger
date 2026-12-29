@@ -1,0 +1,857 @@
+[
+ {
+  "day": "2023-07-12",
+  "fault": "clean delivery",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "clean delivery",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "clean delivery",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "clean delivery",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "clean delivery",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "clean delivery",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "same rows delivered twice",
+  "basic": [
+   "one_row_per_observation_versions_source__series__ts_utc__valid_from"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "same rows delivered twice",
+  "basic": [
+   "one_row_per_observation_versions_source__series__ts_utc__valid_from"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "same rows delivered twice",
+  "basic": [
+   "one_row_per_observation_versions_source__series__ts_utc__valid_from"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "same rows delivered twice",
+  "basic": [
+   "one_row_per_observation_versions_source__series__ts_utc__valid_from"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "same rows delivered twice",
+  "basic": [
+   "one_row_per_observation_versions_source__series__ts_utc__valid_from"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "same rows delivered twice",
+  "basic": [
+   "one_row_per_observation_versions_source__series__ts_utc__valid_from"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "six hours missing",
+  "basic": [],
+  "own": [
+   "no_missing_hours"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "six hours missing",
+  "basic": [],
+  "own": [
+   "no_missing_hours"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "six hours missing",
+  "basic": [],
+  "own": [
+   "no_missing_hours"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "six hours missing",
+  "basic": [],
+  "own": [
+   "no_missing_hours"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "six hours missing",
+  "basic": [],
+  "own": [
+   "no_missing_hours"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "six hours missing",
+  "basic": [],
+  "own": [
+   "no_missing_hours"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "one series renamed",
+  "basic": [
+   "relationships_stg_observations_series__series__ref_series_"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "one series renamed",
+  "basic": [
+   "relationships_stg_observations_series__series__ref_series_"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "one series renamed",
+  "basic": [
+   "relationships_stg_observations_series__series__ref_series_"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "one series renamed",
+  "basic": [
+   "relationships_stg_observations_series__series__ref_series_"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "one series renamed",
+  "basic": [
+   "relationships_stg_observations_series__series__ref_series_"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "one series renamed",
+  "basic": [
+   "relationships_stg_observations_series__series__ref_series_"
+  ],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "one series missing",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "one series missing",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "one series missing",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "one series missing",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "one series missing",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "one series missing",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "demand in GWh instead of MWh",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "demand in GWh instead of MWh",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "demand in GWh instead of MWh",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "demand in GWh instead of MWh",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "demand in GWh instead of MWh",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "demand in GWh instead of MWh",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "price with the wrong sign",
+  "basic": [],
+  "own": [
+   "price_follows_scarcity"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "price with the wrong sign",
+  "basic": [],
+  "own": [
+   "price_follows_scarcity"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "price with the wrong sign",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "price with the wrong sign",
+  "basic": [],
+  "own": [
+   "price_follows_scarcity"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "price with the wrong sign",
+  "basic": [],
+  "own": [
+   "price_follows_scarcity"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "price with the wrong sign",
+  "basic": [],
+  "own": [
+   "price_follows_scarcity"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "solar shifted by one hour",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "solar shifted by one hour",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "solar shifted by one hour",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "solar shifted by one hour",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "solar shifted by one hour",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "solar shifted by one hour",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "solar shifted by six hours",
+  "basic": [],
+  "own": [
+   "no_sun_at_night",
+   "price_follows_scarcity",
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "solar shifted by six hours",
+  "basic": [],
+  "own": [
+   "no_sun_at_night"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "solar shifted by six hours",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "solar shifted by six hours",
+  "basic": [],
+  "own": [
+   "no_sun_at_night",
+   "price_follows_scarcity",
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "solar shifted by six hours",
+  "basic": [],
+  "own": [
+   "no_sun_at_night"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "solar shifted by six hours",
+  "basic": [],
+  "own": [
+   "no_sun_at_night"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "demand meter frozen",
+  "basic": [],
+  "own": [
+   "no_frozen_feed"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "demand meter frozen",
+  "basic": [],
+  "own": [
+   "no_frozen_feed"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "demand meter frozen",
+  "basic": [],
+  "own": [
+   "no_frozen_feed"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "demand meter frozen",
+  "basic": [],
+  "own": [
+   "no_frozen_feed"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "demand meter frozen",
+  "basic": [],
+  "own": [
+   "no_frozen_feed"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "demand meter frozen",
+  "basic": [],
+  "own": [
+   "no_frozen_feed"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "one wind value ten times too high",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "one wind value ten times too high",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "one wind value ten times too high",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "one wind value ten times too high",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "one wind value ten times too high",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "one wind value ten times too high",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "onshore and offshore wind swapped",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "onshore and offshore wind swapped",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "onshore and offshore wind swapped",
+  "basic": [],
+  "own": [
+   "sources_agree_hour_by_hour",
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "onshore and offshore wind swapped",
+  "basic": [],
+  "own": [
+   "sources_agree_hour_by_hour",
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "onshore and offshore wind swapped",
+  "basic": [],
+  "own": [
+   "sources_agree_hour_by_hour",
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "onshore and offshore wind swapped",
+  "basic": [],
+  "own": [
+   "no_impossible_values"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "solar 3 % too low",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "solar 3 % too low",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "solar 3 % too low",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "solar 3 % too low",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "solar 3 % too low",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "solar 3 % too low",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "one hour of price 20 % too high",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "one hour of price 20 % too high",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "one hour of price 20 % too high",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "one hour of price 20 % too high",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "one hour of price 20 % too high",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "one hour of price 20 % too high",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2023-07-12",
+  "fault": "forecast delivered as actual",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-02-20",
+  "fault": "forecast delivered as actual",
+  "basic": [],
+  "own": [],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2024-11-06",
+  "fault": "forecast delivered as actual",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-05-08",
+  "fault": "forecast delivered as actual",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2025-10-15",
+  "fault": "forecast delivered as actual",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ },
+ {
+  "day": "2026-03-10",
+  "fault": "forecast delivered as actual",
+  "basic": [],
+  "own": [
+   "sources_draw_the_same_curve"
+  ],
+  "models": [],
+  "ran": 47
+ }
+]

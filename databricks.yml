@@ -1,0 +1,63 @@
+# Runs the same dbt project on Databricks (made for the Free Edition: serverless only).
+#   databricks auth login --host https://<your-workspace>.cloud.databricks.com
+#   databricks bundle deploy
+#   databricks bundle run power_ledger
+bundle:
+  name: power-ledger
+
+variables:
+  catalog:
+    default: workspace
+  warehouse_id:
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+sync:
+  # The raw files are not in git, but they travel with the bundle. The workspace
+  # then needs no internet access and no keys.
+  include:
+    - data/raw/*.parquet
+  exclude:
+    - data/*.duckdb
+    - data/gold/**
+    - .venv/**
+    - dbt/target/**
+    - dbt/logs/**
+
+resources:
+  jobs:
+    power_ledger:
+      name: power-ledger
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: load_raw
+          environment_key: python
+          max_retries: 1
+          spark_python_task:
+            python_file: databricks/load_raw.py
+            parameters: ["${var.catalog}", "${workspace.file_path}/data/raw"]
+        - task_key: build_test_publish
+          depends_on: [{task_key: load_raw}]
+          environment_key: dbt
+          dbt_task:
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: power_audit
+            commands:
+              # build runs every model and test. If one test fails, the next line never runs
+              # and the published tables stay as they were.
+              - dbt build
+              - "dbt run-operation publish --args '{to: power_gold}'"
+      environments:
+        - environment_key: python
+          spec: {environment_version: "5"}
+        - environment_key: dbt
+          spec:
+            environment_version: "5"
+            dependencies: ["dbt-databricks>=1.10,<2"]
+
+targets:
+  free:
+    mode: development
+    default: true

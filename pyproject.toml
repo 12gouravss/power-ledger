@@ -1,0 +1,19 @@
+[project]
+name = "power-ledger"
+version = "0.1.0"
+description = "A tested data pipeline for the German power market that remembers every version of every number"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "duckdb>=1.3",
+  "pyarrow>=17",
+  "httpx>=0.27",
+  "dbt-core>=1.10,<1.13",
+  "dbt-duckdb>=1.10,<1.13",
+]
+[dependency-groups]
+dev = ["pytest>=8"]
+[tool.uv]
+package = false
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

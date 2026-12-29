@@ -1,0 +1,17 @@
+name: tests
+on:
+  push: {branches: [main]}
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {python-version: "3.12"}
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: Fetch the newest data
+        run: git fetch origin data --depth 1 && git checkout FETCH_HEAD -- data
+      - name: Build and test every model on the real data
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt

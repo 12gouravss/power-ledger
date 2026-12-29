@@ -1,0 +1,164 @@
+version: 2
+models:
+  - name: stg_observations
+    description: Every version of every number as it arrived, limited to what was known at `as_of`.
+    columns:
+      - name: series
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('series'), field: series}}
+      - name: source
+        data_tests:
+          - accepted_values: {arguments: {values: [smard, energy_charts]}}
+  - name: observation_versions
+    description: The history. One row per version with the time span in which it was the newest one.
+    columns:
+      - {name: ts_utc, data_tests: [not_null]}
+      - {name: valid_from, data_tests: [not_null]}
+    data_tests:
+      - one_row_per: {arguments: {columns: [source, series, ts_utc, valid_from]}}
+      - one_row_per: {arguments: {columns: [source, series, ts_utc], where: valid_to is null}}
+  - name: hourly_values
+    description: The newest version of each number, one row per source, series and hour.
+    data_tests:
+      - one_row_per: {arguments: {columns: [source, series, hour_utc]}}
+  - name: dim_hour
+    description: The calendar. One row per real hour, with German local time.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: hour_utc, data_type: timestamp, data_tests: [unique, not_null]}
+      - {name: hour_berlin, data_type: timestamp}
+      - {name: day_berlin, data_type: date}
+      - {name: year_berlin, data_type: int}
+      - {name: month_berlin, data_type: int}
+      - {name: hour_of_day, data_type: int}
+      - name: hours_in_day
+        data_type: int
+        description: 24, or 23 and 25 on the days the clocks change.
+  - name: fct_market_hour
+    description: One row per hour with price, demand, generation and day-ahead forecasts (SMARD).
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: hour_utc, data_type: timestamp, data_tests: [unique, not_null, {relationships: {arguments: {to: ref('dim_hour'), field: hour_utc}}}]}
+      - {name: day_berlin, data_type: date}
+      - {name: hour_of_day, data_type: int}
+      - {name: price_eur_mwh, data_type: double, data_tests: [not_null]}
+      - {name: load_mwh, data_type: double}
+      - {name: solar_mwh, data_type: double}
+      - {name: wind_onshore_mwh, data_type: double}
+      - {name: wind_offshore_mwh, data_type: double}
+      - {name: biomass_mwh, data_type: double}
+      - {name: hydro_mwh, data_type: double}
+      - {name: other_renewable_mwh, data_type: double}
+      - {name: lignite_mwh, data_type: double}
+      - {name: hard_coal_mwh, data_type: double}
+      - {name: gas_mwh, data_type: double}
+      - {name: pumped_storage_mwh, data_type: double}
+      - {name: other_conventional_mwh, data_type: double}
+      - {name: solar_forecast_mwh, data_type: double}
+      - {name: wind_onshore_forecast_mwh, data_type: double}
+      - {name: wind_offshore_forecast_mwh, data_type: double}
+      - {name: generation_mwh, data_type: double}
+      - {name: renewable_mwh, data_type: double}
+      - {name: residual_load_mwh, data_type: double, description: Demand that wind and solar did not cover.}
+  - name: flexible_load_day
+    description: Price per MWh of a four-hour job for five simple rules, one row per local day.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: day_berlin, data_type: date, data_tests: [unique, not_null]}
+      - {name: any_time, data_type: double, description: Average price of the day.}
+      - {name: night, data_type: double, description: "Start at 2:00"}
+      - {name: midday, data_type: double, description: "Start at 11:00"}
+      - {name: evening, data_type: double, description: "Start at 17:00"}
+      - {name: cheapest, data_type: double, description: "Best four hours in a row, known the day before"}
+  - name: calendar_rule_month
+    description: A timer rule learned on 2023 and 2024, judged on the years after. Empty when those years are not loaded.
+    data_tests:
+      - one_row_per: {arguments: {columns: [year_berlin, month_of_year]}}
+  - name: capture_price_month
+    description: Average price each technology got for its power, per month.
+    data_tests:
+      - one_row_per: {arguments: {columns: [month_berlin, series]}}
+  - name: forecast_error_day
+    description: Day-ahead forecast against actual generation, complete days only.
+    data_tests:
+      - one_row_per: {arguments: {columns: [day_berlin, series]}}
+  - name: source_agreement_day
+    description: The same quantity from SMARD and Energy-Charts, per day.
+    data_tests:
+      - one_row_per: {arguments: {columns: [day_berlin, series]}}
+  - name: source_factor_month
+    description: The nearly constant factor between the two sources in each month.
+    data_tests:
+      - one_row_per: {arguments: {columns: [month_berlin, series]}}
+  - name: corrections
+    description: Numbers that changed after they were first seen.
+  - name: feed_status
+    description: How far each feed reaches and how many impossible values were held back.
+
+unit_tests:
+  - name: a_correction_closes_the_version_before_it
+    model: observation_versions
+    overrides: {macros: {is_incremental: false}}
+    given:
+      - input: ref('stg_observations')
+        rows:
+          - {source: smard, series: gas, ts_utc: "2026-01-01 00:00:00", value: 5, seen_at: "2026-01-02 00:00:00", run_id: a}
+          - {source: smard, series: gas, ts_utc: "2026-01-01 00:00:00", value: 7, seen_at: "2026-01-03 00:00:00", run_id: b}
+    expect:
+      rows:
+        - {value: 5, valid_from: "2026-01-02 00:00:00", valid_to: "2026-01-03 00:00:00", version: 1, changed_by: null}
+        - {value: 7, valid_from: "2026-01-03 00:00:00", valid_to: null, version: 2, changed_by: 2}
+
+  - name: quarters_become_hours_and_impossible_values_are_marked
+    model: hourly_values
+    given:
+      - input: ref('series')
+        rows:
+          - {series: solar, lowest: 0, highest: 90000}
+      - input: ref('observation_versions')
+        rows:
+          - {source: energy_charts, series: solar, ts_utc: "2026-06-01 10:00:00", value: 100, valid_to: null}
+          - {source: energy_charts, series: solar, ts_utc: "2026-06-01 10:15:00", value: 200, valid_to: null}
+          - {source: energy_charts, series: solar, ts_utc: "2026-06-01 10:30:00", value: 300, valid_to: null}
+          - {source: energy_charts, series: solar, ts_utc: "2026-06-01 10:45:00", value: 400, valid_to: null}
+          - {source: energy_charts, series: solar, ts_utc: "2026-06-01 11:00:00", value: 100, valid_to: null}
+          - {source: smard, series: solar, ts_utc: "2026-06-01 10:00:00", value: -5, valid_to: null}
+          - {source: smard, series: solar, ts_utc: "2026-06-01 10:00:00", value: 240, valid_to: "2026-06-02 00:00:00"}
+    expect:
+      rows:
+        - {source: energy_charts, series: solar, hour_utc: "2026-06-01 10:00:00", value: 250, is_possible: true}
+        - {source: smard, series: solar, hour_utc: "2026-06-01 10:00:00", value: -5, is_possible: false}
+
+  - name: the_day_the_clocks_go_forward_has_23_hours_and_no_hour_2
+    model: dim_hour
+    given:
+      - input: ref('hourly_values')
+        rows:
+          - {source: smard, series: price, hour_utc: "2026-03-28 23:00:00"}
+          - {source: smard, series: price, hour_utc: "2026-03-29 21:00:00"}
+    expect:
+      rows:
+        - {hour_utc: "2026-03-28 23:00:00", hour_of_day: 0, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 00:00:00", hour_of_day: 1, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 01:00:00", hour_of_day: 3, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 02:00:00", hour_of_day: 4, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 03:00:00", hour_of_day: 5, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 04:00:00", hour_of_day: 6, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 05:00:00", hour_of_day: 7, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 06:00:00", hour_of_day: 8, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 07:00:00", hour_of_day: 9, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 08:00:00", hour_of_day: 10, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 09:00:00", hour_of_day: 11, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 10:00:00", hour_of_day: 12, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 11:00:00", hour_of_day: 13, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 12:00:00", hour_of_day: 14, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 13:00:00", hour_of_day: 15, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 14:00:00", hour_of_day: 16, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 15:00:00", hour_of_day: 17, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 16:00:00", hour_of_day: 18, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 17:00:00", hour_of_day: 19, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 18:00:00", hour_of_day: 20, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 19:00:00", hour_of_day: 21, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 20:00:00", hour_of_day: 22, hours_in_day: 23}
+        - {hour_utc: "2026-03-29 21:00:00", hour_of_day: 23, hours_in_day: 23}

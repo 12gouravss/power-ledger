@@ -1,0 +1,23 @@
+name: power_ledger
+version: "1.0.0"
+profile: power_ledger
+model-paths: [models]
+macro-paths: [macros]
+seed-paths: [seeds]
+test-paths: [tests]
+vars:
+  # Rebuild everything as it was known at this moment (UTC), for example "2027-01-15 06:00:00".
+  as_of: "9999-12-31 00:00:00"
+  # The oldest day in the marts. Only the first hour of 2023 (Berlin time) and later counts.
+  first_day: "2023-01-01"
+  raw_files: "data/raw/*.parquet"
+  raw_catalog: "workspace"
+  raw_schema: "power_raw"
+models:
+  power_ledger:
+    staging: {+materialized: view}
+    ledger: {+materialized: table}
+    marts: {+materialized: table}
+    health: {+materialized: table}
+flags:
+  send_anonymous_usage_stats: false

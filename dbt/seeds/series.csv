@@ -1,0 +1,17 @@
+series,label,kind,is_renewable,lowest,highest
+price,Day-ahead price,price,false,-600,4100
+load,Electricity demand,demand,false,20000,100000
+solar,Solar,generation,true,0,90000
+wind_onshore,Wind onshore,generation,true,0,70000
+wind_offshore,Wind offshore,generation,true,0,12000
+biomass,Biomass,generation,true,1000,8000
+hydro,Hydro,generation,true,200,6000
+other_renewable,Other renewable,generation,true,0,1500
+lignite,Lignite,generation,false,0,22000
+hard_coal,Hard coal,generation,false,0,25000
+gas,Gas,generation,false,0,35000
+pumped_storage,Pumped storage,generation,false,0,12000
+other_conventional,Other conventional,generation,false,0,8000
+solar_forecast,Solar forecast,forecast,true,0,90000
+wind_onshore_forecast,Wind onshore forecast,forecast,true,0,70000
+wind_offshore_forecast,Wind offshore forecast,forecast,true,0,12000

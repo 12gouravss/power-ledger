@@ -1,0 +1,9 @@
+version: 2
+seeds:
+  - name: series
+    description: The list of known series and the range a real hourly value can have. Limits are mine, set wide on purpose.
+    config:
+      column_types: {series: string, label: string, kind: string, is_renewable: boolean, lowest: double, highest: double}
+    columns:
+      - name: series
+        data_tests: [unique, not_null]

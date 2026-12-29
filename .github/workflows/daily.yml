@@ -1,0 +1,39 @@
+name: daily
+on:
+  schedule:
+    - cron: "37 13 * * *"  # after the next day's prices are public
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily
+jobs:
+  collect-build-publish:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROJECT_DIR: dbt
+      DBT_PROFILES_DIR: dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {python-version: "3.12"}
+      - run: uv sync --locked --no-dev
+      - name: Get the ledger so far
+        run: git worktree add ledger-data origin/data 2>/dev/null || (git fetch origin data && git worktree add ledger-data FETCH_HEAD); ln -s ledger-data/data data
+      - name: Collect
+        run: uv run --no-dev python -m ledger.ingest
+      - name: Build and test (a failed test stops here, the app keeps yesterday's tables)
+        id: build
+        run: uv run --no-dev dbt build
+      - name: Publish
+        run: |
+          uv run --no-dev dbt run-operation publish
+          uv run --no-dev python -m ledger.export
+      - name: Save
+        # New raw rows are saved even when a test failed. Evidence is never thrown away.
+        if: always() && steps.build.outcome != 'skipped'
+        run: |
+          cd ledger-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw data/gold
+          git diff --cached --quiet || (git commit -qm "Data of $(date -u +%F)" && git push origin HEAD:data)
