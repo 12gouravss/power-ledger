@@ -35,6 +35,8 @@ I picked the months of the calendar timer from 2023 and 2024 only and judged it 
 | Standard tests (not empty, unique, known names) | 12 of 84 |
 | All tests, with tests about meaning | 78 of 84 |
 
+Of these 78, 72 stop the build. The other 6 are deliveries where one technology is missing. They only give a warning, because SMARD itself can be days late.
+
 My first version missed three kinds of damage. I added tests for two of them and repeated the check on other days, which is the result above. One wrong price hour still slips through, because both sources take prices from the same place.
 
 **5. A price forecast helps, but the simple timer is hard to beat.** Prices are public only until tomorrow. So every day three models forecast the day after tomorrow, and I use their average. On 728 days they had not seen (2025 and 2026):
@@ -75,7 +77,8 @@ flowchart LR
 - **Incremental:** a daily run reads only new rows and the history of the numbers they touch. A test proves that daily runs and a full rebuild give the same history.
 - **Clock changes:** one day a year has 23 hours and one has 25. Tables join on UTC, and a unit test covers the short day.
 - **Late corrections:** the daily run reads three weeks again. On Mondays, or when it finds many corrections, it reads 400 days.
-- **One source down:** the other is still collected and saved. SMARD, which the tables are made from, may fall four days behind before the build stops. Energy-Charts only checks SMARD, so it gives a warning after four days and stops the build after two weeks. Until then the newest days are published without the comparison.
+- **One source down:** the other is still collected and saved. Prices and demand from SMARD may fall four days behind before the build stops. Energy-Charts only checks SMARD, so it gives a warning after four days and stops the build after two weeks. Until then the newest days are published without the comparison.
+- **One technology late:** at the end of December 2026 SMARD published no wind and solar numbers for days, while prices and demand went on. My tests stopped the daily run five times, so there were no new forecasts either. Now a late technology gives a warning and stops the build only after two weeks. The missing hours stay empty, the app says so, and the forecast uses only prices and the calendar until the numbers arrive. On 731 days this was as good as the full forecast (wrong by 21.61 instead of 21.55 EUR on average, `results/forecast_prices_only.json`).
 - **Forecast without looking ahead:** a forecast may use prices only up to the day before its target, and demand and solar only up to four days before. A test changes all later numbers and checks that nothing moves. The models learn again every month in the test, and every day in the daily run.
 - **Honest scoring:** each daily forecast is saved before the noon auction that sets the price, and is never changed. The app compares it with the real price later.
 - **Checked every day:** when the real price is out, the app compares the four hours from the forecast with the four hours that were really cheapest, and with the calendar timer. Days without a saved forecast are filled in afterwards, clearly marked and never counted as real forecasts.

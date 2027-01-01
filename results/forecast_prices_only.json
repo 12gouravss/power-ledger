@@ -1,0 +1,13 @@
+{
+ "days": 731,
+ "first": "2025-01-01",
+ "last": "2027-01-01",
+ "all_inputs": {
+  "miss_eur_mwh": 21.55,
+  "price_paid": 54.83
+ },
+ "prices_only": {
+  "miss_eur_mwh": 21.61,
+  "price_paid": 54.73
+ }
+}

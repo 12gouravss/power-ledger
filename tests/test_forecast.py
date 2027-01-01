@@ -92,3 +92,22 @@ def test_the_scorecard_never_mixes_real_and_later_forecasts(hours):
     assert card.loc[day, "planned_start"] == 2  # exactly what was saved, not a new forecast
     assert (card["best_possible"] <= card["forecast"] + 1e-9).all()
     assert card["best_start"].between(5, 7).all()  # the made-up prices are lowest around 7:00
+
+
+def test_wind_and_solar_data_that_are_days_late_do_not_stop_the_forecast(hours):
+    """From 27 December 2026 SMARD published no wind and solar data for days, but prices went on."""
+    late = hours.copy()
+    late.loc[late["day_berlin"] > "2026-04-20", ["residual_load_mwh", "solar_mwh"]] = np.nan
+    without = hours.assign(residual_load_mwh=np.nan, solar_mwh=np.nan)
+    a, b = fc.next_day(late, calibration=30), fc.next_day(without, calibration=30)
+    assert a["forecast"].notna().all() and (a["low"] < a["high"]).all()
+    pd.testing.assert_frame_equal(a, b)  # nothing old is filled in, only prices and the calendar are used
+    card = fc.scorecard(late, pd.DataFrame({"day": [], "hour": [], "forecast": []}), days=3)
+    assert len(card) == 3
+
+
+def test_days_with_a_gap_are_left_out_once_the_data_are_back(hours):
+    gap = hours.copy()
+    gap.loc[gap["day_berlin"].between("2026-04-05", "2026-04-15"), ["residual_load_mwh", "solar_mwh"]] = np.nan
+    new = fc.next_day(gap, calibration=30)
+    assert new[["forecast", "low", "high"]].notna().all(axis=None)

@@ -89,13 +89,19 @@ INPUTS = ["hour", *(f"price_{n}" for n in (1, 2, 3, 7)), "price_week",
           "residual_load_mwh", "residual_load_mwh_day", "solar_mwh", "solar_mwh_day",
           "kind_0", "kind_1", "kind_7", "sin", "cos", "level", "spread"]
 KINDS = ["kind_0", "kind_1", "kind_7"]
+LATE = ["residual_load_mwh", "residual_load_mwh_day", "solar_mwh", "solar_mwh_day"]  # not always published in time
+
+
+def usable(test) -> list:
+    """The inputs that every row of `test` has. Without wind and solar data, prices and the calendar remain."""
+    return [c for c in INPUTS if not (c in LATE and test[c].isna().any())]
 
 
 def target(f):
     return (f["price"] - f["level"]) / f["spread"]
 
 
-def linear(train, test):
+def linear(train, test, inputs=INPUTS):
     """Ridge regression, one equation per hour, that sees all 24 hours of the days before."""
     from sklearn.linear_model import Ridge
     from sklearn.pipeline import make_pipeline
@@ -103,31 +109,31 @@ def linear(train, test):
 
     def by_day(f):
         curves = [f.pivot(index="day", columns="hour", values=c).add_prefix(c + "_h")
-                  for c in ("price_1", "price_2", "price_7", "residual_load_mwh")]
+                  for c in ("price_1", "price_2", "price_7", "residual_load_mwh") if c not in LATE or c in inputs]
         once = f[f["hour"] == 0].set_index("day")
         kinds = [(once[k] == v).astype(float).rename(f"{k}_{v}") for k in KINDS[:2] for v in range(8)]
-        return pd.concat([*curves, once[["mean_1", "mean_2", "mean_7", "low_1", "high_1", "sin", "cos",
-                                         "residual_load_mwh_day", "solar_mwh_day"]], *kinds], axis=1)
+        daily = ["mean_1", "mean_2", "mean_7", "low_1", "high_1", "sin", "cos", "residual_load_mwh_day", "solar_mwh_day"]
+        return pd.concat([*curves, once[[c for c in daily if c in inputs]], *kinds], axis=1)
 
     y = train.assign(y=target(train).clip(-4, 4)).pivot(index="day", columns="hour", values="y")
     model = make_pipeline(StandardScaler(), Ridge(100)).fit(by_day(train), y)
     return model.predict(by_day(test)).ravel()
 
 
-def lightgbm(train, test):
+def lightgbm(train, test, inputs=INPUTS):
     from lightgbm import LGBMRegressor
 
     model = LGBMRegressor(objective="l1", num_leaves=32, n_estimators=200, learning_rate=0.03, min_child_samples=50,
                           subsample=0.8, subsample_freq=1, colsample_bytree=0.6, random_state=7, n_jobs=1, verbose=-1)
-    return model.fit(train[INPUTS], target(train), categorical_feature=KINDS).predict(test[INPUTS])
+    return model.fit(train[inputs], target(train), categorical_feature=KINDS).predict(test[inputs])
 
 
-def xgboost(train, test):
+def xgboost(train, test, inputs=INPUTS):
     from xgboost import XGBRegressor
 
     model = XGBRegressor(objective="reg:absoluteerror", max_depth=7, n_estimators=200, learning_rate=0.03,
                          min_child_weight=20, subsample=0.8, colsample_bytree=0.6, random_state=7, n_jobs=1)
-    return model.fit(train[INPUTS], target(train)).predict(test[INPUTS])
+    return model.fit(train[inputs], target(train)).predict(test[inputs])
 
 
 MODELS = {"linear": linear, "lightgbm": lightgbm, "xgboost": xgboost}
@@ -135,7 +141,9 @@ MODELS = {"linear": linear, "lightgbm": lightgbm, "xgboost": xgboost}
 
 def predict(train, test) -> pd.DataFrame:
     """Price forecasts of the three models and of their average, in EUR per MWh."""
-    out = pd.DataFrame({n: m(train, test) * test["spread"].to_numpy() + test["level"].to_numpy()
+    inputs = usable(test)
+    train = train[train[inputs].notna().all(axis=1).groupby(train["day"]).transform("all")]
+    out = pd.DataFrame({n: m(train, test, inputs) * test["spread"].to_numpy() + test["level"].to_numpy()
                         for n, m in MODELS.items()}, index=test.index)
     out["average"] = out.mean(axis=1)
     return out
@@ -191,9 +199,13 @@ def next_day(hours: pd.DataFrame, calibration=90) -> pd.DataFrame:
     90 days, which are left out of the training for this purpose."""
     known = day_table(hours, "price_eur_mwh").index[-1]
     f = features(hours, until=known + pd.Timedelta(days=1))
+    if f.loc[f["day"] > known, LATE].isna().any(axis=None):  # then the band must come from the same smaller models
+        f[LATE] = np.nan
     past, new = f[f["day"] <= known], f[f["day"] > known]
     cut = known - pd.Timedelta(days=calibration)
     recent = past[past["day"] > cut]
+    if f[LATE].notna().any(axis=None):
+        recent = recent[recent[LATE].notna().all(axis=1).groupby(recent["day"]).transform("all")]
     miss = (recent["price"] - predict(past[past["day"] <= cut], recent)["average"]).abs() / recent["spread"]
     width = miss.groupby(recent["hour"]).quantile(0.8).to_numpy() * new["spread"].to_numpy()
     price = predict(past, new)["average"].to_numpy()

@@ -69,7 +69,7 @@ def one_run(raw: str, day: str, fault: str) -> dict:
             env=env, capture_output=True, text=True,
         )
         results = json.loads(Path(tmp, "target", "run_results.json").read_text())["results"]
-    problems = {r["unique_id"]: r["status"] for r in results if r["status"] in ("fail", "error")}
+    problems = {r["unique_id"]: r["status"] for r in results if r["status"] in ("fail", "error", "warn")}
     return {
         "day": day,
         "fault": fault,
@@ -77,6 +77,7 @@ def one_run(raw: str, day: str, fault: str) -> dict:
         "basic": sorted(k.split(".")[2] for k in problems if k.startswith("test") and len(k.split(".")) == 4),
         "own": sorted(k.split(".")[2] for k in problems if k.startswith("test") and len(k.split(".")) == 3),
         "models": sorted(k.split(".")[2] for k in problems if k.startswith("model")),
+        "stops": any(s != "warn" for s in problems.values()),  # a warning is shown, but the tables are published
         "ran": len(results),
     }
 

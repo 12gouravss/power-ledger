@@ -65,6 +65,12 @@ except OSError:
     asked = {}
 st.html(ui.sources([(name, asked[k]["answered"] == asked[k]["asked"], asked[k]["answered"])
                     for k, name in (("smard", "SMARD"), ("energy_charts", "Energy-Charts")) if k in asked]))
+ends = read("feed_status.parquet").query("source == 'smard'").set_index("series")["last_hour"]
+missing = [s for s in ends.index if s in NAMES and s != "price" and ends["load"] - ends[s] > pd.Timedelta(hours=36)]
+if missing:
+    st.info(f"SMARD has published no newer numbers for {', '.join(NAMES[s].lower() for s in missing)} since "
+            f"{min(ends[s] for s in missing):%d %B, %H:%M} UTC. The missing hours stay empty, and "
+            "until they arrive the forecast uses only prices and the calendar.")
 
 when, ahead, solar, two, trust, history = st.tabs(
     ["When to run", "Forecast", "What solar earns", "Two sources", "Can the tests be trusted?", "Corrections"])

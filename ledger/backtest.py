@@ -1,4 +1,5 @@
 """Would the forecast have helped? python -m ledger.backtest  (about a minute)
+With --prices-only it asks how much is lost on days when wind and solar data are late.
 
 The settings and the choice of the model use 2024 only. 2025 and 2026 are the test. For every month the
 models learn again from all days that were over by then, as they would have in real life.
@@ -6,6 +7,7 @@ models learn again from all days that were over by then, as they would have in r
 
 import json
 import os
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
@@ -14,7 +16,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from ledger.forecast import HOURS, features, plans, predict
+from ledger.forecast import HOURS, LATE, features, plans, predict
 
 RESULTS = Path("results/forecast.json")
 BAND = 0.8
@@ -25,6 +27,28 @@ def month(job):
     end = start + pd.DateOffset(months=1)
     test = f[(f["day"] >= start) & (f["day"] < end)]
     return pd.concat([test, predict(f[f["day"] < start], test)], axis=1)
+
+
+def month_twice(job):
+    f, start = job
+    return month(job).assign(prices_only=month((f.assign(**dict.fromkeys(LATE, np.nan)), start))["average"])
+
+
+def prices_only():
+    """The test days again, once with all inputs and once without wind, solar and demand."""
+    con = duckdb.connect(os.getenv("LEDGER_DB", "data/ledger.duckdb"), read_only=True)
+    f = features(con.execute("select * from gold.fct_market_hour").df())
+    f = f[f[LATE].notna().all(axis=1).groupby(f["day"]).transform("all")]
+    os.environ["OMP_NUM_THREADS"] = "1"
+    starts = pd.date_range("2025-01-01", f["day"].max(), freq="MS")
+    with ProcessPoolExecutor(os.cpu_count(), mp_context=get_context("spawn")) as pool:
+        f = pd.concat(pool.map(month_twice, [(f[f["day"] < s + pd.DateOffset(months=1)], s) for s in starts]))
+    out = {"days": len(f) // HOURS, "first": str(f["day"].min().date()), "last": str(f["day"].max().date())}
+    for name, column in (("all_inputs", "average"), ("prices_only", "prices_only")):
+        out[name] = {"miss_eur_mwh": round(float((f["price"] - f[column]).abs().mean()), 2),
+                     "price_paid": round(float(plans(f, f[column])["forecast"].mean()), 2)}
+    Path("results/forecast_prices_only.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out, indent=1))
 
 
 def simple_rules(f):
@@ -95,4 +119,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    prices_only() if "--prices-only" in sys.argv else main()
